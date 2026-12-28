@@ -53,6 +53,13 @@ jobs:
           echo "随机等待 ${n}s"
           sleep "$n"
 
+      # 每日完整目录快照：JavDB 抓取异常时也能补齐/对齐目录（来源：liqman/ltx-catalogue）
+      - name: 合并每日完整目录快照
+        continue-on-error: true
+        run: |
+          curl -fsSL --retry 3 --max-time 90 -o /tmp/ltx_catalogue.csv https://raw.githubusercontent.com/liqman/ltx-catalogue/main/data/ltx_catalogue.csv
+          python scripts/import_ltx_catalogue.py --csv /tmp/ltx_catalogue.csv --data data/movies.json --write
+
       - name: 抓取 JavDB 最新作品
         if: steps.guard.outputs.skipped != 'true'
         id: crawl
